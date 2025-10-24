@@ -154,9 +154,9 @@ class TemporaryDirectory:
         elif isinstance(base_tmp_dir, pathlib.Path):
             self.base_tmp_dir = base_tmp_dir
         elif isinstance(base_tmp_dir, str):
-            self.base_tmp_dir = pathlib.Path(base_tmp_dir)
-        else:
             raise ValueError("Unexpected type of 'base_tmp_dir': {}".format(type(base_tmp_dir)))
+        else:
+            self.base_tmp_dir = pathlib.Path(base_tmp_dir)
 
         self.prefix = prefix
         self.dont_delete = dont_delete
