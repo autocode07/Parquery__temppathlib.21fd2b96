@@ -171,15 +171,6 @@ class TemporaryDirectory:
 
         return self
 
-    @property
-    def path(self) -> pathlib.Path:
-        """Get the underlying path or raise if the path has not been set."""
-        if self._path is None:
-            raise RuntimeError("The _path has not been set. "
-                               "Are you using {} outside of the context management?".format(self.__class__.__name__))
-
-        return self._path
-
     def close(self) -> None:
         """
         Close the temporary directory.
