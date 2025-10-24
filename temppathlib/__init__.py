@@ -106,22 +106,6 @@ class TmpDirIfNecessary:
 
         return self._path
 
-    def __enter__(self) -> 'TmpDirIfNecessary':
-        """Create the temporary directory if necessary."""
-        if self.exited:
-            raise RuntimeError("Already exited")
-
-        if self._path is None:
-            if self.base_tmp_dir is None:
-                self._path = pathlib.Path(tempfile.mkdtemp(prefix=self._prefix, suffix=self._suffix))
-            else:
-                self._path = pathlib.Path(
-                    tempfile.mkdtemp(dir=str(self.base_tmp_dir), prefix=self._prefix, suffix=self._suffix))
-        else:
-            self._path.mkdir(exist_ok=True, parents=True)
-
-        return self
-
     def __exit__(self, exc_type, exc_val, exc_tb):  # type: ignore
         """Remove the directory if dont_delete has not been set."""
         if self.__use_tmp_dir and not self.dont_delete:
