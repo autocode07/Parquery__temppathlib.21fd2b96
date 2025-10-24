@@ -135,6 +135,28 @@ class TemporaryDirectory:
     The path to the temporary directory is generated and the directory is created only on __enter__.
     """
 
+    def close(self) -> None:
+        """
+        Close the temporary directory.
+
+        If already closed, does nothing. If dont_delete not set, deletes the temporary directory if it exists.
+
+        """
+        if not self.exited:
+            if not self.dont_delete and self._path is not None and self._path.exists():
+                shutil.rmtree(str(self._path))
+
+            self.exited = True
+
+    @property
+    def path(self) -> pathlib.Path:
+        """Get the underlying path or raise if the path has not been set."""
+        if self._path is None:
+            raise RuntimeError("The _path has not been set. "
+                               "Are you using {} outside of the context management?".format(self.__class__.__name__))
+
+        return self._path
+
     def __init__(self,
                  base_tmp_dir: Union[None, str, pathlib.Path] = None,
                  prefix: Optional[str] = None,
@@ -161,6 +183,10 @@ class TemporaryDirectory:
         self.prefix = prefix
         self.dont_delete = dont_delete
 
+    def __exit__(self, exc_type, exc_val, exc_tb):  # type: ignore
+        """Close the temporary directory upon exit."""
+        self.close()
+
     def __enter__(self) -> 'TemporaryDirectory':
         """Create the temporary directory."""
         if self.exited:
@@ -170,32 +196,6 @@ class TemporaryDirectory:
         self._path = pathlib.Path(tempfile.mkdtemp(prefix=self.prefix, dir=base_tmp_dir))
 
         return self
-
-    @property
-    def path(self) -> pathlib.Path:
-        """Get the underlying path or raise if the path has not been set."""
-        if self._path is None:
-            raise RuntimeError("The _path has not been set. "
-                               "Are you using {} outside of the context management?".format(self.__class__.__name__))
-
-        return self._path
-
-    def close(self) -> None:
-        """
-        Close the temporary directory.
-
-        If already closed, does nothing. If dont_delete not set, deletes the temporary directory if it exists.
-
-        """
-        if not self.exited:
-            if not self.dont_delete and self._path is not None and self._path.exists():
-                shutil.rmtree(str(self._path))
-
-            self.exited = True
-
-    def __exit__(self, exc_type, exc_val, exc_tb):  # type: ignore
-        """Close the temporary directory upon exit."""
-        self.close()
 
 
 class NamedTemporaryFile:
