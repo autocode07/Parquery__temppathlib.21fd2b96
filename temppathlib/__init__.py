@@ -12,7 +12,7 @@ class removing_tree:  # pylint: disable=invalid-name
     def __init__(self, path: Union[str, pathlib.Path]) -> None:
         """Initialize with the given value."""
         if isinstance(path, str):
-            self.path = pathlib.Path(path)
+            pass
         elif isinstance(path, pathlib.Path):
             self.path = path
         else:
