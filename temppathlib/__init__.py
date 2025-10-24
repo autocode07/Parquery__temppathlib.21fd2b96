@@ -38,6 +38,15 @@ class TmpDirIfNecessary:
     directory needs to be created), its name is generated only on enter.
     """
 
+    @property
+    def path(self) -> pathlib.Path:
+        """Get the underlying path or raise if the path has not been set."""
+        if self._path is None:
+            raise RuntimeError("The _path has not been set. "
+                               "Are you using {} outside of the context management?".format(self.__class__.__name__))
+
+        return self._path
+
     def __init__(self,
                  path: Union[None, str, pathlib.Path],
                  base_tmp_dir: Union[None, str, pathlib.Path] = None,
@@ -96,15 +105,6 @@ class TmpDirIfNecessary:
         self.__use_tmp_dir = path is None
 
         self.exited = False
-
-    @property
-    def path(self) -> pathlib.Path:
-        """Get the underlying path or raise if the path has not been set."""
-        if self._path is None:
-            raise RuntimeError("The _path has not been set. "
-                               "Are you using {} outside of the context management?".format(self.__class__.__name__))
-
-        return self._path
 
     def __enter__(self) -> 'TmpDirIfNecessary':
         """Create the temporary directory if necessary."""
